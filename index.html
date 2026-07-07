@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eprenz OS — Partner Admin Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#3AABEF; --orange:#FF5900; --green:#25C105; --dark:#002C3E;
+    --grey:#819BA2; --porcelain:#F4F7F7; --divider:#E0EAED;
+    --text:#002C3E; --text2:#5A7A85;
+    --blue-tint:#E8F5FC; --green-tint:#E8FAE4; --orange-tint:#FFF0E8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Lato',sans-serif}
+  body{background:var(--porcelain);color:var(--text);display:flex;min-height:100vh}
+
+  /* ── Sidebar ── */
+  .sidebar{width:230px;background:var(--dark);color:#F4F7F7;padding:24px 0;position:fixed;top:0;bottom:0;display:flex;flex-direction:column}
+  .logo{padding:0 20px 24px;font-weight:900;font-size:18px;letter-spacing:.3px}
+  .logo span{color:var(--blue)}
+  .logo small{display:block;font-size:10px;color:var(--grey);font-weight:600;letter-spacing:1.2px;margin-top:2px}
+  .nav-item{padding:11px 20px;font-size:13px;color:var(--grey);cursor:pointer;display:flex;align-items:center;gap:10px;border-left:3px solid transparent}
+  .nav-item:hover{color:#fff;background:#003A51}
+  .nav-item.active{color:#fff;background:#003A51;border-left-color:var(--blue)}
+  .nav-item .ico{width:18px;text-align:center}
+  .sidebar .foot{margin-top:auto;padding:16px 20px;font-size:10px;color:var(--grey);border-top:1px solid #1A4A5E}
+
+  /* ── Main ── */
+  .main{margin-left:230px;flex:1;padding:28px 32px;max-width:1400px}
+  .page-head{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+  .page-head h1{font-size:22px;font-weight:900}
+  .page-head p{font-size:12px;color:var(--text2);width:100%}
+  .spacer{flex:1}
+
+  /* ── Buttons / inputs ── */
+  .btn{border:none;border-radius:8px;padding:10px 16px;font-size:12.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .btn-primary{background:var(--blue);color:#fff}
+  .btn-accent{background:var(--orange);color:#fff}
+  .btn-ghost{background:#fff;color:var(--text2);border:1px solid var(--divider)}
+  .btn-danger{background:#fff;color:#D93025;border:1px solid #F1B9B5}
+  .btn:hover{filter:brightness(.95)}
+  input,select,textarea{font-size:13px;padding:9px 11px;border:1px solid var(--divider);border-radius:8px;background:#fff;color:var(--text);outline:none;width:100%}
+  input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+  textarea{resize:vertical;min-height:70px}
+  label{font-size:10.5px;font-weight:700;letter-spacing:.8px;color:var(--text2);text-transform:uppercase;display:block;margin-bottom:5px}
+
+  /* ── Stats row ── */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+  .stat{background:#fff;border:1px solid var(--divider);border-radius:12px;padding:16px}
+  .stat .v{font-size:24px;font-weight:900}
+  .stat .l{font-size:11px;color:var(--text2);margin-top:2px}
+  .stat.warn .v{color:var(--orange)}
+  .stat.ok .v{color:var(--green)}
+  .stat.blue .v{color:var(--blue)}
+
+  /* ── Toolbar ── */
+  .toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .toolbar input{max-width:260px}
+  .toolbar select{width:auto}
+
+  /* ── Table ── */
+  .card{background:#fff;border:1px solid var(--divider);border-radius:12px;overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text2);text-align:left;padding:12px 14px;border-bottom:1px solid var(--divider);background:var(--porcelain)}
+  td{padding:12px 14px;border-bottom:1px solid var(--divider);font-size:13px;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr.row:hover{background:#FAFCFD;cursor:pointer}
+  .logo-chip{width:34px;height:34px;border-radius:8px;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+  .pname{font-weight:700}
+  .ptag{font-size:11px;color:var(--text2)}
+  .pill{display:inline-block;padding:3px 8px;border-radius:4px;font-size:10.5px;font-weight:700;margin-right:4px;margin-bottom:2px}
+  .pill-blue{background:var(--blue-tint);color:var(--blue)}
+  .pill-green{background:var(--green-tint);color:var(--green)}
+  .pill-orange{background:var(--orange-tint);color:var(--orange)}
+  .pill-grey{background:var(--porcelain);color:var(--grey)}
+  .pill-dark{background:var(--dark);color:#fff}
+  .status{font-size:10.5px;font-weight:900;letter-spacing:.6px;padding:4px 9px;border-radius:12px}
+  .st-live{background:var(--green-tint);color:var(--green)}
+  .st-draft{background:var(--porcelain);color:var(--grey)}
+  .st-review{background:var(--orange-tint);color:var(--orange)}
+  .feat{color:var(--orange);font-size:15px}
+
+  /* ── Drawer form ── */
+  .overlay{position:fixed;inset:0;background:rgba(0,44,62,.45);display:none;z-index:40}
+  .overlay.open{display:block}
+  .drawer{position:fixed;top:0;right:-680px;width:680px;max-width:95vw;bottom:0;background:#fff;z-index:50;transition:right .25s ease;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
+  .drawer.open{right:0}
+  .drawer-head{padding:18px 24px;background:var(--dark);color:#fff;display:flex;align-items:center}
+  .drawer-head h2{font-size:16px;font-weight:900}
+  .drawer-head .x{margin-left:auto;cursor:pointer;font-size:20px;color:var(--grey)}
+  .drawer-body{padding:22px 24px;overflow-y:auto;flex:1}
+  .frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .frow.single{grid-template-columns:1fr}
+  .frow.triple{grid-template-columns:1fr 1fr 1fr}
+  .sect{font-size:11px;font-weight:900;letter-spacing:1.2px;color:var(--blue);margin:20px 0 10px;text-transform:uppercase;border-bottom:1px solid var(--divider);padding-bottom:6px}
+  .chks{display:flex;gap:8px;flex-wrap:wrap}
+  .chk{border:1px solid var(--divider);border-radius:18px;padding:6px 13px;font-size:12px;cursor:pointer;color:var(--text2);user-select:none}
+  .chk.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+  .chk.on.g{background:var(--green);border-color:var(--green)}
+  .chk.on.o{background:var(--orange);border-color:var(--orange)}
+  .swatches{display:flex;gap:8px}
+  .sw{width:28px;height:28px;border-radius:8px;cursor:pointer;border:2px solid transparent}
+  .sw.on{border-color:var(--dark);transform:scale(1.12)}
+  .feat-row{display:grid;grid-template-columns:1fr 90px 30px;gap:8px;margin-bottom:8px;align-items:center}
+  .drawer-foot{padding:14px 24px;border-top:1px solid var(--divider);display:flex;gap:10px}
+  .problems-box{max-height:180px;overflow-y:auto;border:1px solid var(--divider);border-radius:8px;padding:10px}
+  .problems-box .chk{display:inline-block;margin:0 6px 6px 0}
+  .stage-lbl{font-size:10px;font-weight:900;color:var(--grey);letter-spacing:1px;margin:6px 0 4px}
+
+  /* ── Coverage view ── */
+  .cov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+  .cov{background:#fff;border:1px solid var(--divider);border-radius:10px;padding:13px 15px;display:flex;align-items:center;gap:10px}
+  .cov .n{margin-left:auto;font-weight:900;font-size:15px}
+  .cov.zero{border-color:#F1B9B5;background:#FFF7F6}
+  .cov.zero .n{color:#D93025}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:11px 22px;border-radius:10px;font-size:13px;display:none;z-index:60}
+  .toast.show{display:block}
+  .empty{padding:50px;text-align:center;color:var(--text2);font-size:13px}
+  .hint{font-size:11px;color:var(--text2);margin-top:4px}
+  @media(max-width:900px){.sidebar{width:60px}.sidebar .lbl,.logo small,.sidebar .foot{display:none}.logo{font-size:12px;padding:0 10px 20px}.main{margin-left:60px;padding:18px}}
+</style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<div class="sidebar">
+  <div class="logo">Eprenz<span>OS</span><small>PARTNER ADMIN</small></div>
+  <div class="nav-item active" data-view="partners" onclick="nav('partners')"><span class="ico">◫</span><span class="lbl">Partners</span></div>
+  <div class="nav-item" data-view="coverage" onclick="nav('coverage')"><span class="ico">◎</span><span class="lbl">Problem Coverage</span></div>
+  <div class="nav-item" data-view="taxonomy" onclick="nav('taxonomy')"><span class="ico">☰</span><span class="lbl">Problem Taxonomy</span></div>
+  <div class="foot">Internal tool · Prototype<br>Data saved in this browser</div>
+</div>
+
+<div class="main">
+
+  <!-- ── PARTNERS VIEW ── -->
+  <div id="view-partners">
+    <div class="page-head">
+      <h1>Partners</h1>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" onclick="exportJson()">⤓ Export JSON</button>
+      <button class="btn btn-accent" onclick="openForm()">＋ Add Partner</button>
+      <p>Manage the Solution Hub catalogue. New partners start as Draft → send for David sign-off → Live.</p>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="toolbar">
+      <input id="q" placeholder="Search partners…" oninput="renderTable()">
+      <select id="fType" onchange="renderTable()"><option value="">All types</option></select>
+      <select id="fStage" onchange="renderTable()">
+        <option value="">All stages</option><option>Start</option><option>Grow</option><option>Profit</option><option>Exit</option>
+      </select>
+      <select id="fStatus" onchange="renderTable()">
+        <option value="">All statuses</option><option value="live">Live</option><option value="review">In review</option><option value="draft">Draft</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead><tr>
+          <th style="width:44px"></th><th>Partner</th><th>Type / Sub-category</th><th>Stages</th><th>Price</th><th>Offer</th><th>Status</th><th style="width:60px"></th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty" style="display:none">No partners match. Adjust search or filters.</div>
+    </div>
+  </div>
+
+  <!-- ── COVERAGE VIEW ── -->
+  <div id="view-coverage" style="display:none">
+    <div class="page-head">
+      <h1>Problem Coverage</h1>
+      <p>Every founder problem in the Solution Hub, and how many live partners solve it. Red = gap — founders see an empty hub there.</p>
+    </div>
+    <div id="covwrap"></div>
+  </div>
+
+  <!-- ── TAXONOMY VIEW ── -->
+  <div id="view-taxonomy" style="display:none">
+    <div class="page-head">
+      <h1>Problem Taxonomy</h1>
+      <div class="spacer"></div>
+      <button class="btn btn-primary" onclick="addProblem()">＋ Add Problem</button>
+      <p>The problems founders can pick in the hub. Category maps to the Journey path; stage controls where the card appears.</p>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>ID</th><th>Label (what the founder sees)</th><th>Stage</th><th>Category</th><th style="width:60px"></th></tr></thead>
+        <tbody id="taxbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── DRAWER FORM ── -->
+<div class="overlay" id="overlay" onclick="closeForm()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head"><h2 id="formTitle">Add Partner</h2><span class="x" onclick="closeForm()">✕</span></div>
+  <div class="drawer-body">
+
+    <div class="sect">Identity</div>
+    <div class="frow">
+      <div><label>Partner name *</label><input id="f_name" placeholder="e.g. SeedLegals"></div>
+      <div><label>Logo initials (2)</label><input id="f_initials" maxlength="2" placeholder="SL"></div>
+    </div>
+    <div class="frow">
+      <div><label>Logo color</label>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div><label>Website URL</label><input id="f_url" placeholder="https://…"></div>
+    </div>
+    <div class="frow single">
+      <div><label>Tagline</label><input id="f_tagline" placeholder="One line, shown under the name"></div>
+    </div>
+    <div class="frow single">
+      <div><label>Description</label><textarea id="f_desc" placeholder="2–3 sentences. What they do, who it's for."></textarea></div>
+    </div>
+
+    <div class="sect">Classification</div>
+    <div class="frow">
+      <div><label>Type (category) *</label><select id="f_type"></select></div>
+      <div><label>Sub-categories / solution tags</label><input id="f_tags" placeholder="Comma separated: Domain, Hosting, SSL"></div>
+    </div>
+    <div class="frow single">
+      <div><label>Stages *</label>
+        <div class="chks" id="f_stages">
+          <span class="chk" data-v="Start" onclick="tog(this)">Start</span>
+          <span class="chk g" data-v="Grow" onclick="tog(this)">Grow</span>
+          <span class="chk o" data-v="Profit" onclick="tog(this)">Profit</span>
+          <span class="chk" data-v="Exit" onclick="tog(this)">Exit</span>
+        </div>
+      </div>
+    </div>
+    <div class="frow single">
+      <div><label>Problems this partner solves *</label>
+        <div class="problems-box" id="f_problems"></div>
+        <div class="hint">This drives the "Find a Solution" matching in the hub.</div>
+      </div>
+    </div>
+
+    <div class="sect">Commercials</div>
+    <div class="frow triple">
+      <div><label>Price label</label><input id="f_price" placeholder="From £15/mo"></div>
+      <div><label>Price range</label><select id="f_range"><option value="">—</option><option>Free</option><option>$</option><option>$$</option><option>$$$</option></select></div>
+      <div><label>Offer / deal</label><input id="f_offer" placeholder="3 months 50% off"></div>
+    </div>
+
+    <div class="sect">Comparison data</div>
+    <div class="frow triple">
+      <div><label>Engagement model</label><select id="f_model"><option>Self-serve</option><option>Guided</option><option>Consulting</option><option>Managed service</option><option>Full-service</option></select></div>
+      <div><label>Time to value</label><select id="f_ttv"><option>Immediate</option><option>Days</option><option>Weeks</option><option>Months</option></select></div>
+      <div><label>Featured</label><select id="f_featured"><option value="no">No</option><option value="yes">Yes ★</option></select></div>
+    </div>
+    <div class="frow">
+      <div><label>Best for</label><input id="f_bestfor" placeholder="UK founders at incorporation stage"></div>
+      <div><label>Limitation (honest)</label><input id="f_limit" placeholder="UK entities only"></div>
+    </div>
+    <div class="frow single">
+      <div><label>Feature checklist (drives the compare table)</label>
+        <div id="f_features"></div>
+        <button class="btn btn-ghost" style="padding:6px 12px;font-size:11px" onclick="addFeatRow()">＋ Add feature</button>
+      </div>
+    </div>
+
+    <div class="sect">Status</div>
+    <div class="frow">
+      <div><label>Status</label>
+        <select id="f_status">
+          <option value="draft">Draft</option>
+          <option value="review">In review (awaiting David sign-off)</option>
+          <option value="live">Live</option>
+        </select>
+      </div>
+      <div></div>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn btn-primary" onclick="savePartner()">Save Partner</button>
+    <button class="btn btn-ghost" onclick="closeForm()">Cancel</button>
+    <div class="spacer"></div>
+    <button class="btn btn-danger" id="delBtn" style="display:none" onclick="delPartner()">Delete</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Reference data ─────────────────────────────────────────────────────────────
+const TYPES=['Technology','Services','Consulting','Legal','Finance','Marketing','Operations'];
+const COLORS=['#3AABEF','#FF5900','#25C105','#002C3E','#819BA2'];
+const PROBLEMS_SEED=[
+ // Start — setup essentials
+ {id:'p_domain',label:'Registering a domain name',stage:'Start',cat:'domain_setup'},
+ {id:'p_registration',label:'Registering my business legally',stage:'Start',cat:'business_registration'},
+ {id:'p_bank_account',label:'Opening a business bank account',stage:'Start',cat:'business_banking'},
+ {id:'p_credit_card',label:'Getting a business credit card',stage:'Start',cat:'business_credit'},
+ {id:'p_payment_processor',label:'Accepting payments from customers',stage:'Start',cat:'payment_processing'},
+ {id:'p_website_builder',label:'Building my website or online store',stage:'Start',cat:'website_platform'},
+ {id:'p_email_suite',label:'Setting up business email & workspace',stage:'Start',cat:'email_workspace'},
+ // Start — strategy
+ {id:'p_vision',label:'Clarity on direction & purpose',stage:'Start',cat:'vision_mindset'},
+ {id:'p_formation',label:'Setting up my business legally',stage:'Start',cat:'business_formation'},
+ {id:'p_accounting',label:'Understanding my finances',stage:'Start',cat:'accounting_finance'},
+ {id:'p_infra',label:'Setting up tech & hosting',stage:'Start',cat:'core_infrastructure'},
+ {id:'p_website',label:'Selling online — website or store',stage:'Start',cat:'website_commerce'},
+ {id:'p_productivity',label:'Getting organised & saving time',stage:'Start',cat:'productivity_stack'},
+ {id:'p_marketing',label:'Generating consistent leads',stage:'Start',cat:'marketing_growth'},
+ {id:'p_security',label:'Securing my business data',stage:'Start',cat:'identity_security'},
+ {id:'p_funding',label:'Raising capital to launch or grow',stage:'Start',cat:'funding_capital'},
+ {id:'p_community',label:'Connecting with other founders',stage:'Start',cat:'education_community'},
+ {id:'p_brand',label:'Creating a brand identity',stage:'Start',cat:'brand_identity'},
+ {id:'p_bizmodel',label:'Building a clear revenue model',stage:'Start',cat:'business_model'},
+ {id:'p_psfit',label:'Reaching product–market fit',stage:'Start',cat:'problem_solution_fit'},
+ {id:'p_exit_early',label:'Building with exit in mind',stage:'Start',cat:'exit_lens_start'},
+ // Grow
+ {id:'p_fin_visibility',label:'Seeing my numbers week-to-week',stage:'Grow',cat:'financial_visibility'},
+ {id:'p_leads',label:'Getting more qualified leads',stage:'Grow',cat:'lead_generation'},
+ {id:'p_social',label:'Growing on social media',stage:'Grow',cat:'social_media'},
+ {id:'p_sales_funnel',label:'Fixing my sales process',stage:'Grow',cat:'sales_funnel'},
+ {id:'p_talent',label:'Hiring and managing people',stage:'Grow',cat:'talent_workforce'},
+ {id:'p_paid_ads',label:'Running effective paid advertising',stage:'Grow',cat:'paid_advertising'},
+ {id:'p_crm',label:'Managing leads and customer data',stage:'Grow',cat:'crm_tools'},
+ {id:'p_automation',label:'Automating repetitive tasks',stage:'Grow',cat:'workflow_automation'},
+ {id:'p_business_loan',label:'Getting a business loan or credit line',stage:'Grow',cat:'business_credit_grow'},
+ // Profit
+ {id:'p_ebitda',label:'Improving margins and EBITDA',stage:'Profit',cat:'ebitda_improvement'},
+ {id:'p_tax_planning',label:'Optimising business tax',stage:'Profit',cat:'tax_planning'},
+ {id:'p_strategic_planning',label:'Planning for sustainable scale',stage:'Profit',cat:'strategic_growth'},
+ // Exit
+ {id:'p_valuation',label:'Understanding my business valuation',stage:'Exit',cat:'business_valuation'},
+ {id:'p_exit_legal',label:'Legal structuring for a clean exit',stage:'Exit',cat:'exit_legal'},
+ {id:'p_due_diligence',label:'Preparing for investor due diligence',stage:'Exit',cat:'due_diligence'},
+];
+
+const PARTNERS_SEED=[
+ {id:'namecheap',name:'Namecheap',initials:'NC',color:'#FF5900',tagline:'Affordable domain names & hosting',desc:'Popular domain registrar with low-cost domains, free privacy, optional hosting.',type:'Technology',tags:['Domain','Hosting','SSL'],stages:['Start'],problems:['p_domain','p_infra','p_website'],price:'From £1/yr',range:'$',offer:'First .com for £1',model:'Self-serve',ttv:'Immediate',bestfor:'Founders buying their first domain',limit:'Hosting is basic',features:[{l:'Domain Registration',s:true},{l:'Free WHOIS Privacy',s:true},{l:'Web Hosting',s:true},{l:'SSL Certificate',s:true},{l:'Business Email',s:true}],featured:true,status:'live',url:''},
+ {id:'seedlegals',name:'SeedLegals',initials:'SL',color:'#002C3E',tagline:'Fast, affordable startup legal',desc:'Incorporate, founder agreements, funding rounds — all online, no expensive solicitors.',type:'Legal',tags:['Incorporation','Funding Docs','Cap Table'],stages:['Start','Grow'],problems:['p_registration','p_formation','p_funding','p_exit_early'],price:'From £1',range:'$',offer:'Incorporate for £1',model:'Self-serve',ttv:'Days',bestfor:'UK founders at incorporation or seed stage',limit:'UK entities only',features:[{l:'Company Formation',s:true},{l:'Founder Agreements',s:true},{l:'Cap Table Management',s:true},{l:'Exit Documentation',s:true}],featured:true,status:'live',url:''},
+ {id:'tide',name:'Tide',initials:'TD',color:'#3AABEF',tagline:'Business banking built for small businesses',desc:'UK business account for SMEs. Open in minutes with invoicing and expense cards.',type:'Finance',tags:['Business Account','Invoicing','Expense Cards'],stages:['Start','Grow'],problems:['p_bank_account','p_accounting','p_productivity'],price:'Free–£9.99/mo',range:'Free',offer:'3 months free Pro',model:'Self-serve',ttv:'Immediate',bestfor:'UK SMEs wanting fast setup',limit:'Not a full bank — no loans',features:[{l:'Business Current Account',s:true},{l:'Invoicing',s:true},{l:'Expense Cards',s:true},{l:'Business Loans',s:false}],featured:true,status:'live',url:''},
+ {id:'stripe',name:'Stripe',initials:'ST',color:'#3AABEF',tagline:'Developer-first payments infrastructure',desc:'Global standard for online payments. Cards, wallets, subscriptions, no monthly fee.',type:'Technology',tags:['Online Payments','Subscriptions','Invoicing'],stages:['Start','Grow','Profit'],problems:['p_payment_processor','p_website','p_bizmodel'],price:'1.5% + 20p/sale',range:'$',offer:'No monthly fee',model:'Self-serve',ttv:'Immediate',bestfor:'Online-first businesses at any stage',limit:'Needs developer setup for advanced flows',features:[{l:'Card Payments',s:true},{l:'Recurring Billing',s:true},{l:'Invoicing',s:true},{l:'International Currencies',s:true}],featured:true,status:'live',url:''},
+ {id:'wix',name:'Wix',initials:'WX',color:'#002C3E',tagline:'No-code websites for every business',desc:'Drag-and-drop website builder with SEO, e-commerce, booking and marketing built in.',type:'Technology',tags:['Website Builder','E-commerce','No-code'],stages:['Start'],problems:['p_website_builder','p_website','p_brand'],price:'Free–£17/mo',range:'$',offer:'3 months free on annual',model:'Self-serve',ttv:'Immediate',bestfor:'Non-technical founders who need a site fast',limit:'Less flexible for custom code',features:[{l:'Drag-and-Drop Editor',s:true},{l:'E-commerce',s:true},{l:'SEO Tools',s:true},{l:'Custom Code',s:false}],featured:true,status:'live',url:''},
+ {id:'xero',name:'Xero',initials:'XO',color:'#3AABEF',tagline:'Cloud accounting for growing businesses',desc:'Bank reconciliation, invoicing, payroll and real-time dashboards in one place.',type:'Technology',tags:['Accounting','Invoicing','Payroll'],stages:['Start','Grow','Profit'],problems:['p_accounting','p_fin_visibility','p_ebitda','p_tax_planning'],price:'From £15/mo',range:'$',offer:'3 months 50% off',model:'Self-serve',ttv:'Days',bestfor:'SMEs wanting a full accounting platform',limit:'Learning curve vs basic apps',features:[{l:'Bank Reconciliation',s:true},{l:'Invoicing',s:true},{l:'Payroll',s:true},{l:'Financial Reporting',s:true}],featured:true,status:'live',url:''},
+ {id:'cfo-advisory',name:'CFO Advisory',initials:'CA',color:'#3AABEF',tagline:'Fractional CFO for growing businesses',desc:'Cash flow, financial models and smarter decisions for early-stage and growing firms.',type:'Finance',tags:['Fractional CFO','Cash Flow','Financial Modelling'],stages:['Start','Grow','Profit'],problems:['p_accounting','p_fin_visibility','p_bizmodel','p_ebitda','p_tax_planning'],price:'From £1,500/mo',range:'$$',offer:'Free 30-min discovery call',model:'Full-service',ttv:'Weeks',bestfor:'Early-stage to profit-stage businesses',limit:'Not for bootstrapped solopreneurs',features:[{l:'Cash Flow Management',s:true},{l:'Financial Forecasting',s:true},{l:'Fundraising Support',s:true},{l:'Exit Planning',s:false}],featured:true,status:'live',url:''},
+ {id:'ma-advisors',name:'M&A Advisors UK',initials:'MA',color:'#3AABEF',tagline:'Exit advisory for founder-led businesses',desc:'Full sale process from buyer identification to close.',type:'Finance',tags:['Deal Advisory','Due Diligence','Valuation'],stages:['Profit','Exit'],problems:['p_exit_early','p_valuation','p_exit_legal','p_due_diligence'],price:'2–3% success fee',range:'$$$',offer:'Free valuation call',model:'Full-service',ttv:'Months',bestfor:'Exit-ready founder-led businesses',limit:'Exit stage only',features:[{l:'Business Valuation',s:true},{l:'Buyer Outreach',s:true},{l:'Deal Negotiation',s:true},{l:'Exit Planning',s:true}],featured:false,status:'review',url:''},
+ {id:'scaleup-mkt',name:'ScaleUp Marketing',initials:'SM',color:'#25C105',tagline:'Demand gen and content that converts',desc:'Full-funnel B2B strategy — ICP to inbound pipeline.',type:'Marketing',tags:['Demand Gen','Content','SEO'],stages:['Grow'],problems:['p_marketing','p_leads','p_social','p_paid_ads'],price:'From £2,000/mo',range:'$$',offer:'Free strategy session',model:'Full-service',ttv:'Weeks',bestfor:'B2B SaaS and services, £100K+ MRR',limit:'Not for B2C brands',features:[{l:'Demand Generation',s:true},{l:'Content Marketing',s:true},{l:'SEO',s:true},{l:'Paid Advertising',s:false}],featured:false,status:'draft',url:''},
+ {id:'hr-foundations',name:'HR Foundations',initials:'HF',color:'#819BA2',tagline:'People ops from hire to retain',desc:'Onboarding programmes, compensation frameworks, performance processes.',type:'Services',tags:['People Ops','Hiring','Culture'],stages:['Grow','Profit'],problems:['p_talent'],price:'From £1,200/mo',range:'$$',offer:'Free HR audit',model:'Consulting',ttv:'Weeks',bestfor:'Teams of 5–50 professionalising HR',limit:'Not for solo founders',features:[{l:'Hiring & Onboarding',s:true},{l:'People Ops',s:true},{l:'Culture Building',s:true}],featured:false,status:'draft',url:''},
+];
+
+// ── State ──────────────────────────────────────────────────────────────────────
+let partners=JSON.parse(localStorage.getItem('eprenz_partners')||'null')||PARTNERS_SEED;
+let problems=JSON.parse(localStorage.getItem('eprenz_problems')||'null')||PROBLEMS_SEED;
+let editId=null, selColor=COLORS[0];
+const save=()=>{localStorage.setItem('eprenz_partners',JSON.stringify(partners));localStorage.setItem('eprenz_problems',JSON.stringify(problems));};
+
+// ── Nav ────────────────────────────────────────────────────────────────────────
+function nav(v){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.view===v));
+  ['partners','coverage','taxonomy'].forEach(x=>document.getElementById('view-'+x).style.display=x===v?'':'none');
+  if(v==='coverage')renderCoverage(); if(v==='taxonomy')renderTax();
+}
+
+// ── Stats + table ──────────────────────────────────────────────────────────────
+function renderStats(){
+  const live=partners.filter(p=>p.status==='live').length;
+  const review=partners.filter(p=>p.status==='review').length;
+  const gaps=problems.filter(pr=>!partners.some(p=>p.status==='live'&&p.problems.includes(pr.id))).length;
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="v">${partners.length}</div><div class="l">Total partners</div></div>
+    <div class="stat ok"><div class="v">${live}</div><div class="l">Live in hub</div></div>
+    <div class="stat warn"><div class="v">${review}</div><div class="l">Awaiting sign-off</div></div>
+    <div class="stat blue"><div class="v">${partners.filter(p=>p.featured).length}</div><div class="l">Featured</div></div>
+    <div class="stat ${gaps?'warn':'ok'}"><div class="v">${gaps}</div><div class="l">Coverage gaps</div></div>`;
+}
+const stagePill=s=>({Start:'pill-blue',Grow:'pill-green',Profit:'pill-orange',Exit:'pill-grey'})[s]||'pill-grey';
+function renderTable(){
+  const q=(document.getElementById('q').value||'').toLowerCase();
+  const ft=document.getElementById('fType').value, fs=document.getElementById('fStage').value, fst=document.getElementById('fStatus').value;
+  const rows=partners.filter(p=>
+    (!q||p.name.toLowerCase().includes(q)||(p.tags||[]).join(' ').toLowerCase().includes(q))&&
+    (!ft||p.type===ft)&&(!fs||p.stages.includes(fs))&&(!fst||p.status===fst));
+  document.getElementById('empty').style.display=rows.length?'none':'';
+  document.getElementById('tbody').innerHTML=rows.map(p=>`
+    <tr class="row" onclick="openForm('${p.id}')">
+      <td><span class="logo-chip" style="background:${p.color}">${p.initials}</span></td>
+      <td><div class="pname">${p.name} ${p.featured?'<span class="feat">★</span>':''}</div><div class="ptag">${p.tagline||''}</div></td>
+      <td><span class="pill pill-dark">${p.type}</span><br>${(p.tags||[]).slice(0,3).map(t=>`<span class="pill pill-grey">${t}</span>`).join('')}</td>
+      <td>${p.stages.map(s=>`<span class="pill ${stagePill(s)}">${s}</span>`).join('')}</td>
+      <td>${p.price||'—'}<br><span class="ptag">${p.range||''}</span></td>
+      <td>${p.offer?`<span class="pill pill-green">${p.offer}</span>`:'—'}</td>
+      <td><span class="status st-${p.status}">${{live:'LIVE',review:'IN REVIEW',draft:'DRAFT'}[p.status]}</span></td>
+      <td><button class="btn btn-ghost" style="padding:5px 10px;font-size:11px" onclick="event.stopPropagation();openForm('${p.id}')">Edit</button></td>
+    </tr>`).join('');
+  renderStats();
+}
+
+// ── Coverage ───────────────────────────────────────────────────────────────────
+function renderCoverage(){
+  const stages=['Start','Grow','Profit','Exit'];
+  document.getElementById('covwrap').innerHTML=stages.map(st=>{
+    const prs=problems.filter(p=>p.stage===st);
+    if(!prs.length)return'';
+    return`<div class="stage-lbl" style="font-size:12px;margin:18px 0 8px">${st.toUpperCase()} STAGE</div>
+    <div class="cov-grid">${prs.map(pr=>{
+      const n=partners.filter(p=>p.status==='live'&&p.problems.includes(pr.id)).length;
+      return`<div class="cov ${n===0?'zero':''}"><span>${pr.label}</span><span class="n">${n}</span></div>`;}).join('')}</div>`;
+  }).join('');
+}
+
+// ── Taxonomy ───────────────────────────────────────────────────────────────────
+function renderTax(){
+  document.getElementById('taxbody').innerHTML=problems.map((pr,i)=>`
+    <tr><td><code style="font-size:11px">${pr.id}</code></td><td>${pr.label}</td>
+    <td><span class="pill ${stagePill(pr.stage)}">${pr.stage}</span></td><td class="ptag">${pr.cat}</td>
+    <td><button class="btn btn-ghost" style="padding:5px 10px;font-size:11px" onclick="editProblem(${i})">Edit</button></td></tr>`).join('');
+}
+function addProblem(){
+  const label=prompt('Problem label (what the founder sees):'); if(!label)return;
+  const stage=prompt('Stage (Start / Grow / Profit / Exit):','Start')||'Start';
+  const id='p_'+label.toLowerCase().replace(/[^a-z0-9]+/g,'_').slice(0,24);
+  problems.push({id,label,stage,cat:id.replace('p_','')}); save(); renderTax(); toast('Problem added');
+}
+function editProblem(i){
+  const label=prompt('Problem label:',problems[i].label); if(!label)return;
+  problems[i].label=label; save(); renderTax(); toast('Problem updated');
+}
+
+// ── Drawer form ────────────────────────────────────────────────────────────────
+function buildStatic(){
+  document.getElementById('fType').innerHTML='<option value="">All types</option>'+TYPES.map(t=>`<option>${t}</option>`).join('');
+  document.getElementById('f_type').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');
+  document.getElementById('swatches').innerHTML=COLORS.map(c=>`<span class="sw" style="background:${c}" data-c="${c}" onclick="pickColor('${c}')"></span>`).join('');
+}
+function pickColor(c){selColor=c;document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s.dataset.c===c));}
+function tog(el){el.classList.toggle('on');}
+function buildProblemPicker(selected){
+  const stages=['Start','Grow','Profit','Exit'];
+  document.getElementById('f_problems').innerHTML=stages.map(st=>{
+    const prs=problems.filter(p=>p.stage===st); if(!prs.length)return'';
+    return`<div class="stage-lbl">${st.toUpperCase()}</div>`+prs.map(p=>
+      `<span class="chk ${selected.includes(p.id)?'on':''}" data-v="${p.id}" onclick="tog(this)">${p.label}</span>`).join('');
+  }).join('');
+}
+function addFeatRow(l='',s=true){
+  const d=document.createElement('div'); d.className='feat-row';
+  d.innerHTML=`<input placeholder="Feature label" value="${l.replace(/"/g,'&quot;')}">
+    <select><option value="yes"${s?' selected':''}>✓ Yes</option><option value="no"${s?'':' selected'}>✗ No</option></select>
+    <span style="cursor:pointer;color:var(--grey)" onclick="this.parentElement.remove()">✕</span>`;
+  document.getElementById('f_features').appendChild(d);
+}
+function openForm(id){
+  editId=id||null;
+  const p=id?partners.find(x=>x.id===id):null;
+  document.getElementById('formTitle').textContent=p?'Edit Partner — '+p.name:'Add Partner';
+  document.getElementById('delBtn').style.display=p?'':'none';
+  document.getElementById('f_name').value=p?.name||'';
+  document.getElementById('f_initials').value=p?.initials||'';
+  document.getElementById('f_url').value=p?.url||'';
+  document.getElementById('f_tagline').value=p?.tagline||'';
+  document.getElementById('f_desc').value=p?.desc||'';
+  document.getElementById('f_type').value=p?.type||TYPES[0];
+  document.getElementById('f_tags').value=(p?.tags||[]).join(', ');
+  document.getElementById('f_price').value=p?.price||'';
+  document.getElementById('f_range').value=p?.range||'';
+  document.getElementById('f_offer').value=p?.offer||'';
+  document.getElementById('f_model').value=p?.model||'Self-serve';
+  document.getElementById('f_ttv').value=p?.ttv||'Immediate';
+  document.getElementById('f_featured').value=p?.featured?'yes':'no';
+  document.getElementById('f_bestfor').value=p?.bestfor||'';
+  document.getElementById('f_limit').value=p?.limit||'';
+  document.getElementById('f_status').value=p?.status||'draft';
+  pickColor(p?.color||COLORS[0]);
+  document.querySelectorAll('#f_stages .chk').forEach(c=>c.classList.toggle('on',(p?.stages||[]).includes(c.dataset.v)));
+  buildProblemPicker(p?.problems||[]);
+  document.getElementById('f_features').innerHTML='';
+  (p?.features||[{l:'',s:true}]).forEach(f=>addFeatRow(f.l,f.s));
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+}
+function closeForm(){
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+}
+function savePartner(){
+  const name=document.getElementById('f_name').value.trim();
+  if(!name){toast('Name is required');return;}
+  const stages=[...document.querySelectorAll('#f_stages .chk.on')].map(c=>c.dataset.v);
+  const probs=[...document.querySelectorAll('#f_problems .chk.on')].map(c=>c.dataset.v);
+  if(!stages.length){toast('Pick at least one stage');return;}
+  if(!probs.length){toast('Pick at least one problem — this drives hub matching');return;}
+  const features=[...document.querySelectorAll('#f_features .feat-row')]
+    .map(r=>({l:r.querySelector('input').value.trim(),s:r.querySelector('select').value==='yes'}))
+    .filter(f=>f.l);
+  const obj={
+    id:editId||name.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,30),
+    name,initials:(document.getElementById('f_initials').value||name.slice(0,2)).toUpperCase(),
+    color:selColor,url:document.getElementById('f_url').value.trim(),
+    tagline:document.getElementById('f_tagline').value.trim(),
+    desc:document.getElementById('f_desc').value.trim(),
+    type:document.getElementById('f_type').value,
+    tags:document.getElementById('f_tags').value.split(',').map(s=>s.trim()).filter(Boolean),
+    stages,problems:probs,
+    price:document.getElementById('f_price').value.trim(),
+    range:document.getElementById('f_range').value,
+    offer:document.getElementById('f_offer').value.trim(),
+    model:document.getElementById('f_model').value,
+    ttv:document.getElementById('f_ttv').value,
+    featured:document.getElementById('f_featured').value==='yes',
+    bestfor:document.getElementById('f_bestfor').value.trim(),
+    limit:document.getElementById('f_limit').value.trim(),
+    features,status:document.getElementById('f_status').value};
+  const i=partners.findIndex(x=>x.id===obj.id);
+  if(i>=0)partners[i]=obj; else partners.push(obj);
+  save(); closeForm(); renderTable(); toast(editId?'Partner updated':'Partner added — status: '+obj.status);
+}
+function delPartner(){
+  if(!editId||!confirm('Delete this partner?'))return;
+  partners=partners.filter(p=>p.id!==editId);
+  save(); closeForm(); renderTable(); toast('Partner deleted');
+}
+function exportJson(){
+  const blob=new Blob([JSON.stringify({partners,problems},null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='eprenz_partners_export.json'; a.click(); toast('JSON exported');
+}
+let toastT;
+function toast(m){
+  const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+buildStatic(); renderTable();
+</script>
+</body>
+</html>
